@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Mantenimiento Industrial</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #162032;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-btn: #0284c7;
+            --accent-btn-hover: #0369a1;
+            --accent-bg: rgba(56, 189, 248, 0.12);
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --success-text: #4ade80;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --danger-text: #f87171;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #172554 0%, var(--bg) 50%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .auth-pill {
+            display: inline-block;
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .auth-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: var(--surface-2);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            border-radius: 7px;
+            padding: 9px 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-btn);
+            color: #ffffff;
+        }
+
+        .mensaje-box {
+            padding: 11px 14px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            margin: 0 0 18px;
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .mensaje-box.exito {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: rgba(34, 197, 94, 0.35);
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.94rem;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            background: var(--accent-btn);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+
+        button[type="submit"]:hover {
+            background: var(--accent-btn-hover);
+        }
+
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+        }
+
+        .hint {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .hint code {
+            color: var(--accent);
+            font-family: Consolas, monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-header">
+            <span class="auth-pill">Control de Acceso</span>
+            <h2>Sistema de Mantenimiento Industrial - Login</h2>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button type="button" class="tab-btn {% if tab_activa != 'registro' %}active{% endif %}" onclick="mostrarTab('login', this)">
+                    Iniciar sesión
+                </button>
+                <button type="button" class="tab-btn {% if tab_activa == 'registro' %}active{% endif %}" onclick="mostrarTab('registro', this)">
+                    Registrarse
+                </button>
+            </div>
+
+            {% if mensaje %}
+                <p class="mensaje-box {% if mensaje_tipo == 'exito' %}exito{% endif %}">{{ mensaje }}</p>
+            {% endif %}
+
+            <form method="post" id="panel-login" class="form-panel {% if tab_activa != 'registro' %}active{% endif %}">
+                {% csrf_token %}
+                <input type="hidden" name="modo" value="login">
+                <div class="form-stack">
+                    <div class="form-group">
+                        <label for="correo_login">Correo:</label>
+                        <input id="correo_login" type="email" name="correo" value="{{ correo_previo|default:'' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_login">Contraseña:</label>
+                        <input id="password_login" type="password" name="password" required>
+                    </div>
+                </div>
+                <button type="submit">Ingresar</button>
+                <div class="hint">
+                    Admin: <code>carlos.mendez@planta.com</code> / <code>admin123</code>
+                </div>
+            </form>
+
+            <form method="post" id="panel-registro" class="form-panel {% if tab_activa == 'registro' %}active{% endif %}">
+                {% csrf_token %}
+                <input type="hidden" name="modo" value="registro">
+                <div class="form-stack">
+                    <div class="form-group">
+                        <label for="nombre_reg">Nombre:</label>
+                        <input id="nombre_reg" type="text" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="correo_reg">Correo:</label>
+                        <input id="correo_reg" type="email" name="correo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rol_reg">Rol:</label>
+                        <select id="rol_reg" name="rol">
+                            <option value="Tecnico" selected>Tecnico</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Administrador">Administrador</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_reg">Contraseña:</label>
+                        <input id="password_reg" type="password" name="password" required>
+                    </div>
+                </div>
+                <button type="submit">Registrarse</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function mostrarTab(nombreTab, boton) {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            boton.classList.add("active");
+
+            document.getElementById("panel-login").classList.toggle("active", nombreTab === "login");
+            document.getElementById("panel-registro").classList.toggle("active", nombreTab === "registro");
+        }
+    </script>
+</body>
+</html>

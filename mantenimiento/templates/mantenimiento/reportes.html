@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Sistema de Mantenimiento Industrial</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #162032;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-bg: rgba(56, 189, 248, 0.12);
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --success-text: #4ade80;
+            --warn-bg: rgba(245, 158, 11, 0.16);
+            --warn-text: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(30, 41, 59, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topbar-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .pill {
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .btn-back:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 28px auto;
+            padding: 0 24px 40px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        table.report-table thead th {
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            text-align: left;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        table.report-table tbody td {
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        table.report-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        table.report-table tbody tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-abierta {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+        }
+
+        .badge-asignada {
+            background: var(--accent-bg);
+            color: var(--accent);
+        }
+
+        .badge-cerrada {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--muted);
+            padding: 26px;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <h2 class="topbar-title">Historial y Clasificación de Prioridades</h2>
+            <span class="pill">Analítica</span>
+        </div>
+        <a href="{% url 'panel' %}" class="btn-back">Volver</a>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <div class="card-header">
+                <h3>Historial y clasificación de prioridades</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Área</th>
+                            <th>Equipo</th>
+                            <th>Folio</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in historial %}
+                        <tr>
+                            <td>{{ h.0 }}</td>
+                            <td>{{ h.1 }}</td>
+                            <td>{{ h.2 }}</td>
+                            <td>
+                                {% if h.3 == "Abierta" %}
+                                    <span class="badge badge-abierta">{{ h.3 }}</span>
+                                {% elif h.3 == "Asignada" %}
+                                    <span class="badge badge-asignada">{{ h.3 }}</span>
+                                {% elif h.3 == "Cerrada" %}
+                                    <span class="badge badge-cerrada">{{ h.3 }}</span>
+                                {% else %}
+                                    <span class="badge badge-asignada">{{ h.3 }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ h.4 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty-msg">No hay registros en el historial.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h3>Fallas por Equipo</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Equipo</th>
+                            <th>Total Fallas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in conteo_fallas %}
+                        <tr>
+                            <td>{{ c.0 }}</td>
+                            <td>{{ c.1 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="empty-msg">No hay fallas registradas por equipo.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h3>Cierres por Área y Mes (PIVOT)</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Área</th>
+                            <th>Ene</th>
+                            <th>Feb</th>
+                            <th>Mar</th>
+                            <th>Abr</th>
+                            <th>May</th>
+                            <th>Jun</th>
+                            <th>Jul</th>
+                            <th>Ago</th>
+                            <th>Sep</th>
+                            <th>Oct</th>
+                            <th>Nov</th>
+                            <th>Dic</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pivot_cierres %}
+                        <tr>
+                            <td>{{ p.0 }}</td>
+                            <td>{{ p.1 }}</td>
+                            <td>{{ p.2 }}</td>
+                            <td>{{ p.3 }}</td>
+                            <td>{{ p.4 }}</td>
+                            <td>{{ p.5 }}</td>
+                            <td>{{ p.6 }}</td>
+                            <td>{{ p.7 }}</td>
+                            <td>{{ p.8 }}</td>
+                            <td>{{ p.9 }}</td>
+                            <td>{{ p.10 }}</td>
+                            <td>{{ p.11 }}</td>
+                            <td>{{ p.12 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="13" class="empty-msg">No hay cierres registrados para mostrar en el PIVOT.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

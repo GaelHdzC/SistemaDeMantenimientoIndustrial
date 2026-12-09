@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notas Descifradas - Sistema de Mantenimiento Industrial</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #162032;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-btn: #0284c7;
+            --accent-btn-hover: #0369a1;
+            --accent-bg: rgba(56, 189, 248, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(30, 41, 59, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .pill {
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .btn-back:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 28px auto;
+            padding: 0 24px 40px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-table {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 14px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 180px;
+        }
+
+        label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        input[type="number"] {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        button[type="submit"] {
+            background: var(--accent-btn);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+
+        button[type="submit"]:hover {
+            background: var(--accent-btn-hover);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.notes-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        table.notes-table thead th {
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            text-align: left;
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        table.notes-table tbody td {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+            color: var(--text);
+            vertical-align: top;
+        }
+
+        table.notes-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        table.notes-table tbody tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--muted);
+            padding: 28px;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <h2 class="topbar-title">Notas Técnicas Descifradas</h2>
+            <span class="pill">AES-256</span>
+        </div>
+        <a href="{% url 'panel' %}" class="btn-back">Volver</a>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <form method="get" class="filter-form">
+                <div class="form-group">
+                    <label for="id_intervencion">ID Intervención</label>
+                    <input id="id_intervencion" type="number" name="id_intervencion" value="{{ id_intervencion }}">
+                </div>
+                <button type="submit">Consultar</button>
+            </form>
+        </section>
+
+        <section class="card card-table">
+            <div class="card-header">
+                <h3>Detalle de intervención</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="notes-table">
+                    <thead>
+                        <tr>
+                            <th>ID Intervención</th>
+                            <th>ID Orden</th>
+                            <th>Diagnóstico</th>
+                            <th>Nota Técnica</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in filas %}
+                        <tr>
+                            <td>#{{ f.0 }}</td>
+                            <td>#{{ f.1 }}</td>
+                            <td>{{ f.2 }}</td>
+                            <td>{{ f.3 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty-msg">No se encontraron notas descifradas para esa intervención.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

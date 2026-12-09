@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel - Sistema de Mantenimiento Industrial</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #162032;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-bg: rgba(56, 189, 248, 0.12);
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --success-text: #4ade80;
+            --warn-bg: rgba(245, 158, 11, 0.16);
+            --warn-text: #fbbf24;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --danger-text: #f87171;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand-user {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-user h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .role-badge {
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .nav-bar a {
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .nav-bar a:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .nav-bar a.btn-primary {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .nav-bar a.btn-primary:hover {
+            background: #0369a1;
+            border-color: #0369a1;
+            color: #ffffff;
+        }
+
+        .nav-bar a.btn-logout {
+            background: var(--danger-bg);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: var(--danger-text);
+        }
+
+        .nav-bar a.btn-logout:hover {
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 28px auto;
+            padding: 0 24px 40px;
+        }
+
+        .section-title {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            font-weight: 700;
+            margin: 0 0 14px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        }
+
+        .kpi-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 2.1rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--text);
+        }
+
+        .kpi-card.accent .kpi-value {
+            color: var(--accent);
+        }
+
+        .kpi-card.warn .kpi-value {
+            color: var(--warn-text);
+        }
+
+        .kpi-card.success .kpi-value {
+            color: var(--success-text);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        table.orders-table thead th {
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            text-align: left;
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        table.orders-table tbody td {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        table.orders-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        table.orders-table tbody tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .folio-tag {
+            font-family: Consolas, monospace;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-abierta {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+        }
+
+        .badge-asignada {
+            background: var(--accent-bg);
+            color: var(--accent);
+        }
+
+        .badge-cerrada {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--muted);
+            padding: 28px;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-user">
+            <h2>Usuario: {{ nombre }}</h2>
+            <span class="role-badge">{{ rol }}</span>
+        </div>
+
+        <nav class="nav-bar">
+            {% if rol == "Administrador" or rol == "Supervisor" %}
+                <a href="{% url 'abrir_orden' %}" class="{% if rol == 'Supervisor' %}btn-primary{% endif %}">Abrir orden</a>
+                <a href="{% url 'asignar_tecnico' %}">Asignar técnico</a>
+            {% endif %}
+
+            {% if rol == "Administrador" or rol == "Tecnico" %}
+                <a href="{% url 'cerrar_orden' %}" class="{% if rol == 'Tecnico' %}btn-primary{% endif %}">Cerrar orden</a>
+            {% endif %}
+
+            {% if rol == "Administrador" or rol == "Supervisor" %}
+                <a href="{% url 'notas_descifradas' %}">Notas descifradas</a>
+                <a href="{% url 'reportes' %}">Reportes</a>
+            {% endif %}
+
+            <a href="{% url 'logout' %}" class="btn-logout">Cerrar sesión</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <p class="section-title">Resumen de órdenes</p>
+        <section class="kpi-grid">
+            <div class="kpi-card accent">
+                <div class="kpi-label">Total Órdenes</div>
+                <div class="kpi-value">{{ total_ordenes }}</div>
+            </div>
+            <div class="kpi-card warn">
+                <div class="kpi-label">Abiertas</div>
+                <div class="kpi-value">{{ ordenes_abiertas }}</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Asignadas</div>
+                <div class="kpi-value">{{ ordenes_asignadas }}</div>
+            </div>
+            <div class="kpi-card success">
+                <div class="kpi-label">Cerradas</div>
+                <div class="kpi-value">{{ ordenes_cerradas }}</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h3>Órdenes de mantenimiento</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>ID Orden</th>
+                            <th>Folio</th>
+                            <th>ID Equipo</th>
+                            <th>ID Técnico</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in ordenes %}
+                        <tr>
+                            <td>#{{ o.0 }}</td>
+                            <td><span class="folio-tag">{{ o.1 }}</span></td>
+                            <td>{{ o.2 }}</td>
+                            <td>{{ o.3 }}</td>
+                            <td>
+                                {% if o.4 == "Abierta" %}
+                                    <span class="badge badge-abierta">{{ o.4 }}</span>
+                                {% elif o.4 == "Asignada" %}
+                                    <span class="badge badge-asignada">{{ o.4 }}</span>
+                                {% elif o.4 == "Cerrada" %}
+                                    <span class="badge badge-cerrada">{{ o.4 }}</span>
+                                {% else %}
+                                    <span class="badge badge-asignada">{{ o.4 }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ o.5 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="empty-msg">No hay órdenes registradas.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

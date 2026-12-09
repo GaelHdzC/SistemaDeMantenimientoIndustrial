@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignar Técnico - Sistema de Mantenimiento Industrial</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #162032;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-btn: #0284c7;
+            --accent-btn-hover: #0369a1;
+            --accent-bg: rgba(56, 189, 248, 0.12);
+            --error-bg: rgba(127, 29, 29, 0.35);
+            --error-border: rgba(248, 113, 113, 0.55);
+            --error-text: #fecaca;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(30, 41, 59, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .pill {
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .btn-back:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 32px auto;
+            padding: 0 24px 40px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h3 {
+            margin: 0 0 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .card-header p {
+            margin: 0;
+            font-size: 0.86rem;
+            color: var(--muted);
+        }
+
+        .alert-error {
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-text);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            font-size: 0.88rem;
+            line-height: 1.4;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        button[type="submit"] {
+            background: var(--accent-btn);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 22px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+
+        button[type="submit"]:hover {
+            background: var(--accent-btn-hover);
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <h2 class="topbar-title">Asignar Técnico</h2>
+            <span class="pill">Despacho</span>
+        </div>
+        <a href="{% url 'panel' %}" class="btn-back">Volver</a>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <div class="card-header">
+                <h3>Asignación de técnico a orden</h3>
+                <p>Vincula un técnico activo a una orden abierta para iniciar su atención.</p>
+            </div>
+
+            {% if error %}
+                <div class="alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="id_orden">ID Orden</label>
+                        <input id="id_orden" type="number" name="id_orden" min="1" oninput="validarMenosDe30Digitos(this)" oninvalid="validarMenosDe30Digitos(this)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_tecnico">ID Técnico</label>
+                        <input id="id_tecnico" type="number" name="id_tecnico" min="1" oninput="validarMenosDe30Digitos(this)" oninvalid="validarMenosDe30Digitos(this)" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit">Asignar</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+    function validarMenosDe30Digitos(input) {
+        input.setCustomValidity("");
+        const valorLimpio = input.value.trim();
+        if (!valorLimpio) return;
+
+        const digitos = valorLimpio.replace(/[^0-9]/g, "");
+        if (digitos.length >= 30) {
+            input.setCustomValidity("El valor debe ser inferior a 30 dígitos.");
+        }
+    }
+    </script>
+</body>
+</html>
